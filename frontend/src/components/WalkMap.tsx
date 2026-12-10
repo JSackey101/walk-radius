@@ -2,11 +2,12 @@ import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-lea
 import type { LatLngExpression } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import notFoundImage from '../assets/not-found-image.jpg'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import pinIcon from './Marker'
 import LocationNotice from './LocationNotice'
 
 const LONDON: LatLngExpression = [51.5074, -0.1278]
+const userPicked = useRef(false)
 
 function WalkMap() {
     // Function to handle the user's location and map interactions
@@ -16,12 +17,11 @@ function WalkMap() {
     const [locationError, setLocationError] = useState<number | null>(null)
     const [startPoint, setStartPoint] = useState<LatLngExpression | null>(null)
 
-    function handlePick(position: LatLngExpression) { {
+    function handlePick(position: LatLngExpression) {
     // Update the start point when the user clicks on the map
+        userPicked.current = true
         setStartPoint(position)
         setLocationError(null)
-    }
-    return null
     }
 
     useEffect(() => {
@@ -31,13 +31,13 @@ function WalkMap() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     (position) => {
-                        if (ignore) return
+                        if (ignore || userPicked.current) return
                         setCurrentPosition([position.coords.latitude, position.coords.longitude])
                         setStartPoint([position.coords.latitude, position.coords.longitude])
                         setLocationError(null)
                     },
                     (error) => {
-                        if (ignore) return
+                        if (ignore || userPicked.current) return
                         setLocationError(error.code)
                     },
                     { timeout: 10000 }
@@ -46,6 +46,7 @@ function WalkMap() {
             
             else {
                 setLocationError(2) // Geolocation not supported
+                setStartPoint(LONDON) // Default to London if geolocation is not supported
             }
 
             return () => { 
