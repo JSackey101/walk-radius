@@ -7,7 +7,6 @@ import pinIcon from './Marker'
 import LocationNotice from './LocationNotice'
 
 const LONDON: LatLngExpression = [51.5074, -0.1278]
-const userPicked = useRef(false)
 
 function WalkMap() {
     // Function to handle the user's location and map interactions
@@ -16,6 +15,7 @@ function WalkMap() {
     const [currentPosition, setCurrentPosition] = useState<LatLngExpression | null>(null)
     const [locationError, setLocationError] = useState<number | null>(null)
     const [startPoint, setStartPoint] = useState<LatLngExpression | null>(null)
+    const userPicked = useRef(false)
 
     function handlePick(position: LatLngExpression) {
     // Update the start point when the user clicks on the map
