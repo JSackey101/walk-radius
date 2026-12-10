@@ -39,6 +39,7 @@ function WalkMap() {
                     (error) => {
                         if (ignore || userPicked.current) return
                         setLocationError(error.code)
+                        setStartPoint(LONDON) // Default to London if there's an error
                     },
                     { timeout: 10000 }
                 )
